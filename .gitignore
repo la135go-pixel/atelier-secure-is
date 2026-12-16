@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.csv
+instance/
+
+pgsql/
+pgdata/
+venv/
+.pytest_cache/
+report_step*.txt
