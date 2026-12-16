@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Журнал аудита</h1>
+{% if chain_ok %}<p class="ok">Цепочка проверена: {{ chain_count }} записей, целостность не нарушена.</p>
+{% else %}<p class="flash">Цепочка нарушена на записи № {{ bad_id }} (проверено до разрыва: {{ chain_count }}).</p>{% endif %}
+<form method="get"><select name="action"><option value="">Все действия</option>
+  {% for a in actions %}<option {{ 'selected' if a == action }}>{{ a }}</option>{% endfor %}</select><button>Фильтр</button></form>
+<table>
+  <tr><th>№</th><th>Время (UTC)</th><th>Пользователь</th><th>Роль</th><th>Действие</th><th>Объект</th><th>Поля</th><th>IP</th></tr>
+  {% for r in pagination.items %}
+  <tr><td>{{ r.id }}</td><td>{{ r.ts.strftime('%d.%m.%Y %H:%M:%S') }}</td><td>{{ r.user_id }}</td><td>{{ r.role }}</td>
+    <td>{{ r.action }}</td><td>{{ r.entity }} {{ r.entity_id or '' }}</td><td>{{ r.changed_fields or '' }}</td><td>{{ r.ip or '' }}</td></tr>
+  {% endfor %}
+</table>
+{% if pagination.has_prev %}<a href="{{ url_for('admin.audit', page=pagination.prev_num, action=action) }}">Назад</a>{% endif %}
+{% if pagination.has_next %}<a href="{{ url_for('admin.audit', page=pagination.next_num, action=action) }}">Далее</a>{% endif %}
+{% endblock %}

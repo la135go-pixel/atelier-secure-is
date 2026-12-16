@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Заказ № {{ order.id }}</h1>
+<p>Клиент: {{ order.client.full_name }}<br>Изделие: {{ order.garment }}<br>
+Ткань: {{ order.fabric.name }} ({{ order.meters }} м)<br>
+Статус: <b>{{ order.status }}</b><br>Срок: {{ order.due_date }}<br>
+Стоимость: {{ order.total_price }} руб., оплачено: {{ paid }} руб.<br>
+Пожелания: {{ order.comment }}</p>
+
+{% if current_user.role == 'tailor' and order.tailor_id is none and order.status == 'принят' %}
+<form method="post" action="{{ url_for('orders.assign_order', order_id=order.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Взять заказ</button></form>
+{% endif %}
+{% if current_user.role == 'tailor' and order.tailor_id == current_user.id %}
+<p><a href="{{ url_for('measurements.client_measurements', client_id=order.client_id) }}">Мерки клиента</a></p>
+{% endif %}
+
+{% if targets %}
+<form method="post" action="{{ url_for('orders.change_status', order_id=order.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <select name="status">{% for t in targets %}<option>{{ t }}</option>{% endfor %}</select>
+  {% if current_user.role == 'admin' %}<input name="reason" placeholder="Причина" maxlength="200" required>{% endif %}
+  <button>Сменить статус</button></form>
+{% endif %}
+
+{% if current_user.role == 'tailor' and order.tailor_id == current_user.id and order.status not in ('отменён', 'выдан') %}
+<form method="post" action="{{ url_for('orders.add_payment', order_id=order.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="amount" placeholder="Сумма" size="8" required>
+  <select name="method"><option value="cash">наличные</option><option value="card">карта</option></select>
+  <button>Принять оплату</button></form>
+{% endif %}
+
+<h2>Платежи</h2>
+<table><tr><th>Дата</th><th>Сумма</th><th>Вид</th><th>Способ</th></tr>
+{% for p in order.payments %}<tr><td>{{ p.paid_at.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ p.amount }}</td><td>{{ p.kind }}</td><td>{{ p.method }}</td></tr>
+{% else %}<tr><td colspan="4">Платежей нет.</td></tr>{% endfor %}</table>
+{% endblock %}

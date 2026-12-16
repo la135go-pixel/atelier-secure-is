@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Мерки: {{ client.full_name }}</h1>
+{% if data %}
+<p class="hint">Просмотр зафиксирован в журнале аудита. Снято: {{ taken_at.strftime('%d.%m.%Y') }}</p>
+<table><tr>{% for name in fields %}<th>{{ name }}, см</th>{% endfor %}</tr>
+<tr>{% for name in fields %}<td>{{ data.get(name, '—') }}</td>{% endfor %}</tr></table>
+{% else %}<p>Мерок пока нет.</p>{% endif %}
+{% if can_edit %}
+<h2>Внести новые мерки</h2>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for name, r in fields.items() %}<label>{{ name }} ({{ r[0] }}–{{ r[1] }} см) <input name="{{ name }}" size="6" required></label>{% endfor %}
+  <button>Сохранить</button>
+</form>
+{% endif %}
+{% endblock %}

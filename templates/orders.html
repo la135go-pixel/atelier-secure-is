@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Заказы</h1>
+<form method="get"><select name="status"><option value="">Все статусы</option>
+  {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+  </select><button>Показать</button></form>
+<table>
+  <tr><th>№</th><th>Клиент</th><th>Изделие</th><th>Ткань</th><th>Статус</th><th>Стоимость, руб.</th><th>Срок</th></tr>
+  {% for o in pagination.items %}
+  <tr><td><a href="{{ url_for('orders.view_order', order_id=o.id) }}">{{ o.id }}</a></td>
+    <td>{{ o.client.full_name }}</td><td>{{ o.garment }}</td><td>{{ o.fabric.name }}</td>
+    <td>{{ o.status }}</td><td>{{ o.total_price }}</td><td>{{ o.due_date }}</td></tr>
+  {% else %}<tr><td colspan="7">Заказов нет.</td></tr>{% endfor %}
+</table>
+{% if pagination.has_prev %}<a href="{{ url_for('orders.list_orders', page=pagination.prev_num, status=status) }}">Назад</a>{% endif %}
+{% if pagination.has_next %}<a href="{{ url_for('orders.list_orders', page=pagination.next_num, status=status) }}">Далее</a>{% endif %}
+{% endblock %}

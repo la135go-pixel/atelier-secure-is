@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Каталог тканей</h1>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Поиск по названию" maxlength="60"><button>Найти</button></form>
+<table>
+  <tr><th>Артикул</th><th>Название</th><th>Состав</th><th>Цвет</th><th>Цена за м, руб.</th><th>Остаток, м</th>
+  {% if current_user.is_authenticated and current_user.role in ('tailor', 'admin') %}<th>Изменить</th>{% endif %}</tr>
+  {% for f in pagination.items %}
+  <tr><td>{{ f.article }}</td><td>{{ f.name }}</td><td>{{ f.composition }}</td><td>{{ f.color }}</td>
+    <td>{{ f.price_per_m }}</td><td>{{ f.stock_m }}</td>
+    {% if current_user.is_authenticated and current_user.role in ('tailor', 'admin') %}
+    <td><form method="post" action="{{ url_for('catalog.update_fabric', fabric_id=f.id) }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="stock_m" value="{{ f.stock_m }}" size="6">
+      {% if current_user.role == 'admin' %}<input name="price_per_m" value="{{ f.price_per_m }}" size="6">{% endif %}
+      <button>OK</button></form></td>{% endif %}
+  </tr>
+  {% else %}<tr><td colspan="7">Ничего не найдено.</td></tr>{% endfor %}
+</table>
+{% if pagination.has_prev %}<a href="{{ url_for('catalog.index', page=pagination.prev_num, q=q) }}">Назад</a>{% endif %}
+{% if pagination.has_next %}<a href="{{ url_for('catalog.index', page=pagination.next_num, q=q) }}">Далее</a>{% endif %}
+{% endblock %}

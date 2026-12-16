@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Учётные записи</h1>
+<table><tr><th>№</th><th>Email</th><th>Роль</th><th>Активна</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ 'да' if u.is_active else 'нет' }}</td>
+<td><form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ 'Деактивировать' if u.is_active else 'Активировать' }}</button></form></td></tr>{% endfor %}
+</table>
+{% endblock %}

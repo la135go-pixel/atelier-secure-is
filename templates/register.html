@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Регистрация клиента</h1>
+{% if error %}<p class="flash">{{ error }}</p>{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Email <input type="email" name="email" required maxlength="254"></label>
+  <label>Фамилия и имя <input name="full_name" required maxlength="120"></label>
+  <label>Телефон (10 цифр) <input name="phone" required maxlength="20"></label>
+  <label>Пароль (не менее 15 символов) <input type="password" name="password" required minlength="15" maxlength="128"></label>
+  <button>Зарегистрироваться</button>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ателье{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav>
+  <a href="{{ url_for('catalog.index') }}">Каталог тканей</a>
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('orders.list_orders') }}">Заказы</a>
+    {% if current_user.role in ('client', 'tailor') %}<a href="{{ url_for('orders.new_order') }}">Новый заказ</a>{% endif %}
+    {% if current_user.role == 'client' %}<a href="{{ url_for('measurements.my') }}">Мои мерки</a>{% endif %}
+    {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('admin.audit') }}">Журнал аудита</a>
+      <a href="{{ url_for('admin.users') }}">Пользователи</a>
+    {% endif %}
+    <span class="right">{{ current_user.email }} ({{ current_user.role }})
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button>Выйти</button>
+      </form></span>
+  {% else %}
+    <span class="right"><a href="{{ url_for('auth.login') }}">Вход</a>
+      <a href="{{ url_for('auth.register') }}">Регистрация</a></span>
+  {% endif %}
+</nav>
+<main>
+  {% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
